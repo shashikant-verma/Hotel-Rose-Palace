@@ -173,14 +173,22 @@ class DashboardController extends Controller
     private function getNewContactMessagesCount()
     {
         try {
-            // Try with status column (new schema)
-            return ContactMessage::where('status', 'new')
-                ->orWhere(function($q) {
-                    $q->whereNull('status')->where('is_read', false);
-                })
-                ->count();
+            // Check if status column exists first
+            $columns = DB::getSchemaBuilder()->getColumnListing('contact_messages');
+            
+            if (in_array('status', $columns)) {
+                // New schema with status column
+                return ContactMessage::where('status', 'new')
+                    ->orWhere(function($q) {
+                        $q->whereNull('status')->where('is_read', false);
+                    })
+                    ->count();
+            } else {
+                // Old schema without status column - use is_read
+                return ContactMessage::where('is_read', false)->count();
+            }
         } catch (\Throwable $e) {
-            // Fallback to old schema (without status column)
+            // Fallback: try old schema first
             try {
                 return ContactMessage::where('is_read', false)->count();
             } catch (\Throwable $e2) {
