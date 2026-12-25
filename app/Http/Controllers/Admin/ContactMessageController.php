@@ -7,6 +7,7 @@ use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Schema;
 
 class ContactMessageController extends Controller
 {
@@ -29,9 +30,11 @@ class ContactMessageController extends Controller
             });
         }
 
-        // Filter by status (new, read, replied)
+        // Filter by status (new, read, replied) - only if status column exists
         if ($request->filled('status') && in_array($request->status, ['new', 'read', 'replied'])) {
-            $query->where('status', $request->status);
+            if (Schema::hasColumn('contact_messages', 'status')) {
+                $query->where('status', $request->status);
+            }
         }
 
         // Date range filters
@@ -49,13 +52,22 @@ class ContactMessageController extends Controller
 
         $inquiries = $query->paginate(15)->appends($request->except('page'));
 
-        // Counter statistics for tabs/badges
+        // Counter statistics for tabs/badges - schema safe
         $counts = [
             'total'   => ContactMessage::count(),
-            'new'     => ContactMessage::where('status', 'new')->count(),
-            'read'    => ContactMessage::where('status', 'read')->count(),
-            'replied' => ContactMessage::where('status', 'replied')->count(),
         ];
+
+        // Only add status counts if status column exists
+        if (Schema::hasColumn('contact_messages', 'status')) {
+            $counts['new']     = ContactMessage::where('status', 'new')->count();
+            $counts['read']    = ContactMessage::where('status', 'read')->count();
+            $counts['replied'] = ContactMessage::where('status', 'replied')->count();
+        } else {
+            // For old schema, provide fallback counts
+            $counts['new']     = 0;
+            $counts['read']    = ContactMessage::where('is_read', true)->count();
+            $counts['replied'] = ContactMessage::where('is_replied', true)->count();
+        }
 
         return view('admin.contact-messages.index', compact('inquiries', 'counts'));
     }

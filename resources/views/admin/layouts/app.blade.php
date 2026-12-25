@@ -650,9 +650,7 @@
             <a href="{{ route('admin.contact-messages.index') }}" class="sidebar-menu-item {{ request()->routeIs('admin.contact-messages.*') ? 'active' : '' }}">
                 <i class="fas fa-envelope-open-text"></i> General Inquiries
                 @php
-                    $unreadInquiriesCount = \App\Models\ContactMessage::where('status', 'new')->orWhere(function($q) {
-                        $q->whereNull('status')->where('is_read', false);
-                    })->count();
+                    $unreadInquiriesCount = \App\Models\ContactMessage::getUnreadCount();
                 @endphp
                 @if($unreadInquiriesCount > 0)
                     <span class="badge ms-auto text-white rounded-pill" style="background-color: var(--color-burgundy-rose); font-size: 11px; padding: 3px 8px;">{{ $unreadInquiriesCount }}</span>

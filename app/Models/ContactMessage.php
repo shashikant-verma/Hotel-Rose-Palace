@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Schema;
 
 class ContactMessage extends Model
 {
@@ -74,5 +75,48 @@ class ContactMessage extends Model
         }
 
         return $query->where('status', $status);
+    }
+
+    /**
+     * Get count of unread/new messages - with schema detection
+     * Handles both old (is_read only) and new (status column) database schemas
+     * 
+     * @return int Count of unread messages
+     */
+    public static function getUnreadCount(): int
+    {
+        try {
+            // Check if status column exists in contact_messages table
+            $hasStatusColumn = Schema::hasColumn('contact_messages', 'status');
+
+            if ($hasStatusColumn) {
+                // New schema: use status column with fallback to is_read
+                return static::query()
+                    ->where(function ($q) {
+                        $q->where('status', 'new')
+                            ->orWhere(function ($subQ) {
+                                $subQ->whereNull('status')
+                                    ->where('is_read', false);
+                            });
+                    })
+                    ->count();
+            } else {
+                // Old schema: use is_read column only
+                return static::query()
+                    ->where('is_read', false)
+                    ->count();
+            }
+        } catch (\Throwable $e) {
+            // If anything goes wrong, fail gracefully with a safe fallback
+            try {
+                // Try the old schema fallback first
+                return static::query()
+                    ->where('is_read', false)
+                    ->count();
+            } catch (\Throwable $e2) {
+                // If even that fails, return 0 to prevent breaking the UI
+                return 0;
+            }
+        }
     }
 }
