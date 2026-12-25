@@ -168,7 +168,7 @@
                 @endif
 
                 <!-- Login Form -->
-                <form method="POST" action="{{ route('admin.login.post') }}">
+                <form method="POST" action="{{ route('admin.login') }}">
                     @csrf
 
                     <!-- Email -->

@@ -1,0 +1,10 @@
+<IfModule mod_php.c>
+    php_value max_execution_time 300
+    php_value memory_limit 256M
+</IfModule>
+
+# If using FastCGI or CGI
+<IfModule mod_fcgid.c>
+    FcgidIOTimeout 300
+    FcgidConnectTimeout 300
+</IfModule>
