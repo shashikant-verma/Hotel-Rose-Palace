@@ -589,6 +589,7 @@ section {
 .hrp-table-responsive {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 12px;
   border: 1px solid var(--hrp-border);
   box-shadow: var(--shadow-sm);
@@ -599,22 +600,33 @@ section {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 13px;
+  table-layout: fixed;
 }
 
 .hrp-comparison-table th,
 .hrp-comparison-table td {
-  padding: 16px 20px;
+  padding: 12px 14px;
   text-align: left;
   border-bottom: 1px solid var(--hrp-border);
+  vertical-align: middle;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.3;
 }
 
 .hrp-comparison-table th {
   background: var(--hrp-tint);
   font-family: var(--font-heading);
   color: var(--hrp-plum);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
+  min-height: 40px;
+}
+
+.hrp-comparison-table td {
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .hrp-comparison-table th.highlight-col,
@@ -625,7 +637,21 @@ section {
 }
 
 .hrp-comparison-table tr:hover td {
-  background: rgba(226, 213, 195, 0.4);
+  background: rgba(226, 213, 195, 0.25);
+  transition: background 0.15s ease;
+}
+
+.hrp-comparison-table small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px !important;
+  line-height: 1.3;
+}
+
+.hrp-comparison-table .btn {
+  padding: 7px 10px;
+  font-size: 11px;
+  min-height: 32px;
 }
 
 /* ==========================================================================
