@@ -39,6 +39,7 @@ class Room extends Model
             'current_price' => 'decimal:2',
             'price_per_night' => 'decimal:2',
             'max_guests' => 'integer',
+            'floor' => 'integer',
         ];
     }
 
