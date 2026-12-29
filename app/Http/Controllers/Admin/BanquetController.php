@@ -93,8 +93,22 @@ class BanquetController extends Controller
             return back()->withInput()->with('error', "Conflict: A confirmed banquet already exists on {$validated['event_date']} ({$existing->slot} slot: {$existing->event_type} - Ref #{$existing->reference_id}). Please choose another date or slot.");
         }
 
-        $refNumber = str_pad((string)(BanquetBooking::max('id') + 1), 4, '0', STR_PAD_LEFT);
-        $referenceId = 'HRP-BNQ-' . date('Y') . '-' . $refNumber;
+        // Generate unique reference ID - query existing reference IDs from current year
+        $year = date('Y');
+        $prefix = 'HRP-BNQ-' . $year . '-';
+        
+        // Get the highest reference number for this year
+        $latestBooking = BanquetBooking::where('reference_id', 'like', $prefix . '%')
+            ->latest('id')
+            ->first();
+        
+        if ($latestBooking && preg_match('/HRP-BNQ-\d+-(\d+)$/', $latestBooking->reference_id, $matches)) {
+            $nextNumber = (int)$matches[1] + 1;
+        } else {
+            $nextNumber = 1;
+        }
+        
+        $referenceId = $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
         $validated['reference_id'] = $referenceId;
         $validated['advance_paid'] = $validated['advance_paid'] ?? 0;
