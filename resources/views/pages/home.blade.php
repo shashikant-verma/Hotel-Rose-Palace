@@ -242,14 +242,12 @@
 
         {{-- Featured Room Cards Grid (from live database) --}}
         <div class="row g-4 mb-5 justify-content-center">
-            @forelse($featuredRooms as $index => $room)
+            @forelse($featuredRoomTypes as $index => $roomType)
             @php
-                $roomType = $room->roomType;
                 $basePrice = (float) ($roomType->base_price ?? 1200);
                 $gst12 = round($basePrice * 0.12, 2);
-                $firstImage = $room->images->first()?->image_url ?? 
-                             $room->image_path ?? 
-                             ($roomType->getGalleryPhotos()[0]['url'] ?? asset('images/rooms/hotel-rose-palace-room-102-door.jpeg'));
+                $firstImage = $roomType->rooms->first()?->images->first()?->image_url ?? 
+                             asset('images/rooms/hotel-rose-palace-room-102-door.jpeg');
                 $isMostPopular = $index === 0;
                 $badgeText = $isMostPopular ? 'Most Popular' : 'Featured';
                 $badgeBg = $isMostPopular ? 'rgba(110,44,58,0.92)' : 'rgba(184,138,68,0.92)';
@@ -328,9 +326,8 @@
                         <thead>
                             <tr>
                                 <th style="width: 26%;">Features</th>
-                                @foreach($featuredRooms as $room)
-                                @php $roomType = $room->roomType; @endphp
-                                <th class="highlight-col" style="width: calc((100% - 26%) / {{ count($featuredRooms) }});">{{ $roomType->name }} @if($loop->first) ★ @endif</th>
+                                @foreach($featuredRoomTypes as $roomType)
+                                <th class="highlight-col" style="width: calc((100% - 26%) / {{ count($featuredRoomTypes) }});">{{ $roomType->name }} @if($loop->first) ★ @endif</th>
                                 @endforeach
                             </tr>
                         </thead>
@@ -338,8 +335,7 @@
                             {{-- Floor Area Row --}}
                             <tr>
                                 <td><strong>Floor Area</strong></td>
-                                @foreach($featuredRooms as $room)
-                                @php $roomType = $room->roomType; @endphp
+                                @foreach($featuredRoomTypes as $roomType)
                                 <td class="highlight-col">
                                     @if($roomType->size_sqft > 0)
                                         {{ $roomType->size_sqft }} sq.ft <small class="d-block text-muted" style="font-size: 11px;">(Approx. Estimate)</small>
@@ -353,8 +349,7 @@
                             {{-- Bedding & Layout Row --}}
                             <tr>
                                 <td><strong>Bedding & Layout</strong></td>
-                                @foreach($featuredRooms as $room)
-                                @php $roomType = $room->roomType; @endphp
+                                @foreach($featuredRoomTypes as $roomType)
                                 <td class="highlight-col">
                                     @if($roomType->bedroom_count > 0 && !empty($roomType->bed_type))
                                         {{ $roomType->bedroom_count }} {{ Str::plural('Bedroom', $roomType->bedroom_count) }} — {{ $roomType->bed_type }}
@@ -373,8 +368,7 @@
                             {{-- Max Occupancy Row --}}
                             <tr>
                                 <td><strong>Max Occupancy</strong></td>
-                                @foreach($featuredRooms as $room)
-                                @php $roomType = $room->roomType; @endphp
+                                @foreach($featuredRoomTypes as $roomType)
                                 <td class="highlight-col">
                                     Max {{ $roomType->max_occupancy }} @if($roomType->max_adults > 0) Adults — {{ $roomType->max_adults }} @if($roomType->max_children > 0) + {{ $roomType->max_children }} Children @endif @endif
                                 </td>
@@ -384,8 +378,7 @@
                             {{-- View Type Row --}}
                             <tr>
                                 <td><strong>View</strong></td>
-                                @foreach($featuredRooms as $room)
-                                @php $roomType = $room->roomType; @endphp
+                                @foreach($featuredRoomTypes as $roomType)
                                 <td class="highlight-col">{{ $roomType->view_type ?: 'Standard View' }}</td>
                                 @endforeach
                             </tr>
@@ -393,7 +386,7 @@
                             {{-- Complimentary Breakfast Row --}}
                             <tr>
                                 <td><strong>Complimentary Breakfast</strong></td>
-                                @foreach($featuredRooms as $room)
+                                @foreach($featuredRoomTypes as $roomType)
                                 <td class="highlight-col">Included <span style="font-size: 12px; color: var(--hrp-mauve);">(Free Cancellation till 24 hrs)</span></td>
                                 @endforeach
                             </tr>
@@ -401,9 +394,8 @@
                             {{-- Bathroom & Amenities Row --}}
                             <tr>
                                 <td><strong>Bathroom & Amenities</strong></td>
-                                @foreach($featuredRooms as $room)
+                                @foreach($featuredRoomTypes as $roomType)
                                 @php 
-                                    $roomType = $room->roomType;
                                     $amenities = $roomType->amenities()->limit(5)->get();
                                 @endphp
                                 <td class="highlight-col">
@@ -422,9 +414,8 @@
                             {{-- Starting Rate Row --}}
                             <tr>
                                 <td><strong>Starting Rate</strong></td>
-                                @foreach($featuredRooms as $room)
+                                @foreach($featuredRoomTypes as $roomType)
                                 @php 
-                                    $roomType = $room->roomType;
                                     $basePrice = (float) $roomType->base_price;
                                     $gst = round($basePrice * 0.12, 2);
                                 @endphp
@@ -438,8 +429,7 @@
                             {{-- Action Row --}}
                             <tr>
                                 <td><strong>Action</strong></td>
-                                @foreach($featuredRooms as $room)
-                                @php $roomType = $room->roomType; @endphp
+                                @foreach($featuredRoomTypes as $roomType)
                                 <td class="highlight-col">
                                     <a href="{{ route('booking.search.form') }}" class="btn btn-primary btn-sm w-100" style="text-decoration: none;">
                                         Book Now
