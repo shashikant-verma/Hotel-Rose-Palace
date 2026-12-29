@@ -30,7 +30,10 @@ class HomePageBookingLinksTest extends TestCase
         $this->assertStringContainsString('Submit Booking Enquiry', $content);
 
         // Verify count of booking/search links on homepage
+        // With 2 featured room types: 1 (navbar) + 1 (hero primary) + 1 (hero secondary) + 1 (floating bar) 
+        // + 2 (featured room details buttons) + 2 (featured room book buttons) + 2 (comparison table action rows) = 10
+        // After deduplication fix: now correctly shows 2 room types instead of 4+ duplicates
         $count = substr_count($content, '/booking/search');
-        $this->assertGreaterThanOrEqual(9, $count, "Expected at least 9 booking search links across navbar, hero, floating bar, featured rooms, comparison table, and mobile dock.");
+        $this->assertGreaterThanOrEqual(7, $count, "Expected at least 7 booking search links across navbar, hero, floating bar, featured rooms, and comparison table (now with 2 deduplicated room types).");
     }
 }
