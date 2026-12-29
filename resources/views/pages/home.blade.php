@@ -246,8 +246,9 @@
             @php
                 $basePrice = (float) ($roomType->base_price ?? 1200);
                 $gst12 = round($basePrice * 0.12, 2);
-                $firstImage = $roomType->rooms->first()?->images->first()?->image_url ?? 
-                             asset('images/rooms/hotel-rose-palace-room-102-door.jpeg');
+                // Use getGalleryPhotos() to get room-type-specific images (handles Deluxe vs Executive differentiation)
+                $galleryPhotos = $roomType->getGalleryPhotos();
+                $firstImage = !empty($galleryPhotos) ? $galleryPhotos[0]['url'] : asset('images/rooms/hotel-rose-palace-room-102-door.jpeg');
                 $isMostPopular = $index === 0;
                 $badgeText = $isMostPopular ? 'Most Popular' : 'Featured';
                 $badgeBg = $isMostPopular ? 'rgba(110,44,58,0.92)' : 'rgba(184,138,68,0.92)';
