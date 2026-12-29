@@ -21,10 +21,28 @@ class PageController extends Controller
      */
     public function home(): View
     {
+        // Get featured room types (sorted by sort_order) for home cards and comparison table
         $featuredRooms = Room::with(['roomType', 'images'])
+            ->whereHas('roomType', function ($q) {
+                $q->where('is_active', true);
+            })
             ->where('is_available', true)
-            ->take(3)
+            ->take(6)
             ->get();
+
+        // If we don't have enough featured room instances, get active room types directly
+        if ($featuredRooms->isEmpty()) {
+            $roomTypes = RoomType::where('is_active', true)
+                ->orderBy('sort_order')
+                ->take(6)
+                ->get();
+            // Create synthetic room objects for the view to work
+            $featuredRooms = $roomTypes->map(function ($rt) {
+                $room = new Room();
+                $room->roomType = $rt;
+                return $room;
+            });
+        }
 
         $amenities = Amenity::where('is_active', true)
             ->take(9)

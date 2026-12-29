@@ -240,36 +240,58 @@
             <p style="max-width: 650px; margin: 0 auto; color: var(--hrp-mauve);">Each room is thoughtfully outfitted with plush bedding, air conditioning, high-speed Wi-Fi, flat-screen television with cable channels, and modern bathrooms.</p>
         </div>
 
-        {{-- Featured Room Cards Grid --}}
+        {{-- Featured Room Cards Grid (from live database) --}}
         <div class="row g-4 mb-5 justify-content-center">
-            
-            {{-- Room 1: Deluxe Family --}}
+            @forelse($featuredRooms as $index => $room)
+            @php
+                $roomType = $room->roomType;
+                $basePrice = (float) ($roomType->base_price ?? 1200);
+                $gst12 = round($basePrice * 0.12, 2);
+                $firstImage = $room->images->first()?->image_url ?? 
+                             $room->image_path ?? 
+                             ($roomType->getGalleryPhotos()[0]['url'] ?? asset('images/rooms/hotel-rose-palace-room-102-door.jpeg'));
+                $isMostPopular = $index === 0;
+                $badgeText = $isMostPopular ? 'Most Popular' : 'Featured';
+                $badgeBg = $isMostPopular ? 'rgba(110,44,58,0.92)' : 'rgba(184,138,68,0.92)';
+                $badgeColor = $isMostPopular ? '#F7F1E8' : '#2E1F22';
+            @endphp
             <div class="col-lg-6 col-md-6">
                 <div class="card h-100 p-0 overflow-hidden shadow-sm" style="border: 1px solid var(--hrp-border); border-radius: 8px;">
                     <div style="position: relative; overflow: hidden; aspect-ratio: 16 / 10;">
-                        <img src="{{ asset('images/rooms/WhatsApp Image 2026-11-17 at 6.53.49 PM.jpeg') }}" onerror="this.onerror=null;this.src='{{ asset('images/rooms/hotel-rose-palace-room-102-door.jpeg') }}';" alt="Deluxe Family" class="hrp-room-card-img" style="width: 100%; height: 100%; object-fit: cover; object-position: center; aspect-ratio: 16 / 10;" loading="lazy">
-                        <span class="badge" style="position: absolute; top: 16px; left: 16px; background: rgba(110,44,58,0.92); color: #F7F1E8; padding: 6px 12px; font-size: 12px; border-radius: 4px;">
-                            Most Popular
+                        <img src="{{ $firstImage }}" alt="{{ $roomType->name }}" class="hrp-room-card-img" style="width: 100%; height: 100%; object-fit: cover; object-position: center; aspect-ratio: 16 / 10;" loading="lazy">
+                        <span class="badge" style="position: absolute; top: 16px; left: 16px; background: {{ $badgeBg }}; color: {{ $badgeColor }}; padding: 6px 12px; font-size: 12px; border-radius: 4px;">
+                            {{ $badgeText }}
                         </span>
                     </div>
                     <div class="p-4 d-flex flex-column flex-grow-1">
-                        <h4 style="color: var(--hrp-plum); margin-bottom: 8px;">Deluxe Family</h4>
+                        <h4 style="color: var(--hrp-plum); margin-bottom: 8px;">{{ $roomType->name }}</h4>
                         <p style="font-size: 13.5px; color: var(--hrp-mauve); margin-bottom: 16px; flex-grow: 1;">
-                            Spacious family accommodation featuring 1 King Bed + 1 Living Room, ambient LED ceilings, high-speed Wi-Fi, and VIP Road city views.
+                            {{ $roomType->description ?: 'Elegantly designed accommodation with modern amenities.' }}
                         </p>
                         <div class="d-flex flex-wrap gap-2 mb-3" style="font-size: 12px; color: var(--hrp-mauve);">
-                            <span><i class="fas fa-bed text-gold"></i> 1 King Bed + 1 Living Room</span> •
-                            <span><i class="fas fa-vector-square text-gold"></i> 198 sq.ft. (18.4 m²) (Approx. Estimate)</span> •
-                            <span><i class="fas fa-user-friends text-gold"></i> Max 3 Guests</span> •
-                            <span><i class="fas fa-eye text-gold"></i> City View</span>
+                            @if(!empty($roomType->bed_type))
+                                <span><i class="fas fa-bed text-gold"></i> {{ $roomType->bed_type }}</span>
+                            @endif
+                            @if($roomType->size_sqft > 0)
+                                <span>•</span>
+                                <span><i class="fas fa-vector-square text-gold"></i> {{ $roomType->size_sqft }} sq.ft</span>
+                            @endif
+                            @if($roomType->max_occupancy > 0)
+                                <span>•</span>
+                                <span><i class="fas fa-user-friends text-gold"></i> Max {{ $roomType->max_occupancy }} Guests</span>
+                            @endif
+                            @if(!empty($roomType->view_type))
+                                <span>•</span>
+                                <span><i class="fas fa-eye text-gold"></i> {{ $roomType->view_type }}</span>
+                            @endif
                         </div>
                         <div class="d-flex justify-content-between align-items-center pt-3" style="border-top: 1px solid var(--hrp-border);">
                             <div>
                                 <span style="font-size: 11px; text-transform: uppercase; color: var(--hrp-mauve); display: block;">Starting Rate</span>
-                                <span style="font-size: 22px; font-weight: 700; color: var(--hrp-burgundy);">₹1,128</span><span style="font-size: 12px; color: var(--hrp-mauve);">/night <small class="text-muted">(+ ₹168 taxes)</small></span>
+                                <span style="font-size: 22px; font-weight: 700; color: var(--hrp-burgundy);">₹{{ number_format($basePrice, 0) }}</span><span style="font-size: 12px; color: var(--hrp-mauve);">/night <small class="text-muted">(+ ₹{{ number_format($gst12, 0) }} taxes)</small></span>
                             </div>
                             <div class="d-flex gap-2">
-                                <a href="{{ route('room-detail', ['slug' => 'deluxe-family-room']) }}" class="btn btn-secondary btn-sm" style="text-decoration: none;">
+                                <a href="{{ route('room-detail', ['slug' => $roomType->slug]) }}" class="btn btn-secondary btn-sm" style="text-decoration: none;">
                                     Details
                                 </a>
                                 <a href="{{ route('booking.search.form') }}" class="btn btn-primary btn-sm" style="text-decoration: none;">
@@ -280,44 +302,11 @@
                     </div>
                 </div>
             </div>
-
-            {{-- Room 2: Executive Room --}}
-            <div class="col-lg-6 col-md-6">
-                <div class="card h-100 p-0 overflow-hidden shadow-sm" style="border: 1px solid var(--hrp-border); border-radius: 8px;">
-                    <div style="position: relative; overflow: hidden; aspect-ratio: 16 / 10;">
-                        <img src="{{ asset('images/rooms/hotel-rose-palace-room-view-window.jpeg') }}" onerror="this.onerror=null;this.src='{{ asset('images/rooms/WhatsApp Image 2026-11-17 at 6.54.48 PM.jpeg') }}';" alt="Executive Room" class="hrp-room-card-img" style="width: 100%; height: 100%; object-fit: cover; object-position: center; aspect-ratio: 16 / 10;" loading="lazy">
-                        <span class="badge" style="position: absolute; top: 16px; left: 16px; background: rgba(184,138,68,0.92); color: #2E1F22; padding: 6px 12px; font-size: 12px; border-radius: 4px; font-weight: 700;">
-                            Business Travel Choice
-                        </span>
-                    </div>
-                    <div class="p-4 d-flex flex-column flex-grow-1">
-                        <h4 style="color: var(--hrp-plum); margin-bottom: 8px;">Executive Room</h4>
-                        <p style="font-size: 13.5px; color: var(--hrp-mauve); margin-bottom: 16px; flex-grow: 1;">
-                            Crafted for corporate and textile travelers featuring 1 King Bed, ergonomic workstation, high-speed Wi-Fi, and city vistas of VIP Road.
-                        </p>
-                        <div class="d-flex flex-wrap gap-2 mb-3" style="font-size: 12px; color: var(--hrp-mauve);">
-                            <span><i class="fas fa-bed text-gold"></i> 1 King Bed</span> •
-                            <span><i class="fas fa-vector-square text-gold"></i> 179 sq.ft. (16.6 m²) (Approx. Estimate)</span> •
-                            <span><i class="fas fa-user-friends text-gold"></i> Max 3 Guests</span> •
-                            <span><i class="fas fa-eye text-gold"></i> City View</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center pt-3" style="border-top: 1px solid var(--hrp-border);">
-                            <div>
-                                <span style="font-size: 11px; text-transform: uppercase; color: var(--hrp-mauve); display: block;">Starting Rate</span>
-                                <span style="font-size: 22px; font-weight: 700; color: var(--hrp-burgundy);">₹1,034</span><span style="font-size: 12px; color: var(--hrp-mauve);">/night <small class="text-muted">(+ ₹154 taxes)</small></span>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <a href="{{ route('room-detail', ['slug' => 'executive-room']) }}" class="btn btn-secondary btn-sm" style="text-decoration: none;">
-                                    Details
-                                </a>
-                                <a href="{{ route('booking.search.form') }}" class="btn btn-primary btn-sm" style="text-decoration: none;">
-                                    Book Now
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            @empty
+            <div class="col-12 text-center py-5">
+                <p style="color: var(--hrp-mauve);">No featured rooms currently available.</p>
             </div>
+            @endforelse
 
         </div>
 
@@ -339,64 +328,124 @@
                         <thead>
                             <tr>
                                 <th style="width: 26%;">Features</th>
-                                <th class="highlight-col" style="width: 37%;">Deluxe Family ★</th>
-                                <th style="width: 37%;">Executive Room</th>
+                                @foreach($featuredRooms as $room)
+                                @php $roomType = $room->roomType; @endphp
+                                <th class="highlight-col" style="width: calc((100% - 26%) / {{ count($featuredRooms) }});">{{ $roomType->name }} @if($loop->first) ★ @endif</th>
+                                @endforeach
                             </tr>
                         </thead>
                         <tbody>
+                            {{-- Floor Area Row --}}
                             <tr>
                                 <td><strong>Floor Area</strong></td>
-                                <td class="highlight-col">198 sq.ft. (18.4 m²) <small class="d-block text-muted" style="font-size: 11px;">(Approx. Estimate)</small></td>
-                                <td>179 sq.ft. (16.6 m²) <small class="d-block text-muted" style="font-size: 11px;">(Approx. Estimate)</small></td>
+                                @foreach($featuredRooms as $room)
+                                @php $roomType = $room->roomType; @endphp
+                                <td class="highlight-col">
+                                    @if($roomType->size_sqft > 0)
+                                        {{ $roomType->size_sqft }} sq.ft <small class="d-block text-muted" style="font-size: 11px;">(Approx. Estimate)</small>
+                                    @else
+                                        N/A
+                                    @endif
+                                </td>
+                                @endforeach
                             </tr>
+
+                            {{-- Bedding & Layout Row --}}
                             <tr>
                                 <td><strong>Bedding & Layout</strong></td>
-                                <td class="highlight-col">1 King Bed + 1 Living Room</td>
-                                <td>1 King Bed</td>
+                                @foreach($featuredRooms as $room)
+                                @php $roomType = $room->roomType; @endphp
+                                <td class="highlight-col">
+                                    @if($roomType->bedroom_count > 0 && !empty($roomType->bed_type))
+                                        {{ $roomType->bedroom_count }} {{ Str::plural('Bedroom', $roomType->bedroom_count) }} — {{ $roomType->bed_type }}
+                                    @elseif(!empty($roomType->bed_type))
+                                        {{ $roomType->bed_type }}
+                                    @else
+                                        Standard Layout
+                                    @endif
+                                    @if($roomType->living_room_count > 0)
+                                        + {{ $roomType->living_room_count }} {{ Str::plural('Living Room', $roomType->living_room_count) }}
+                                    @endif
+                                </td>
+                                @endforeach
                             </tr>
+
+                            {{-- Max Occupancy Row --}}
                             <tr>
                                 <td><strong>Max Occupancy</strong></td>
-                                <td class="highlight-col">Max 3 Guests</td>
-                                <td>Max 3 Guests</td>
+                                @foreach($featuredRooms as $room)
+                                @php $roomType = $room->roomType; @endphp
+                                <td class="highlight-col">
+                                    Max {{ $roomType->max_occupancy }} @if($roomType->max_adults > 0) Adults — {{ $roomType->max_adults }} @if($roomType->max_children > 0) + {{ $roomType->max_children }} Children @endif @endif
+                                </td>
+                                @endforeach
                             </tr>
+
+                            {{-- View Type Row --}}
                             <tr>
                                 <td><strong>View</strong></td>
-                                <td class="highlight-col">City View</td>
-                                <td>City View</td>
+                                @foreach($featuredRooms as $room)
+                                @php $roomType = $room->roomType; @endphp
+                                <td class="highlight-col">{{ $roomType->view_type ?: 'Standard View' }}</td>
+                                @endforeach
                             </tr>
+
+                            {{-- Complimentary Breakfast Row --}}
                             <tr>
                                 <td><strong>Complimentary Breakfast</strong></td>
+                                @foreach($featuredRooms as $room)
                                 <td class="highlight-col">Included <span style="font-size: 12px; color: var(--hrp-mauve);">(Free Cancellation till 24 hrs)</span></td>
-                                <td>Included <span style="font-size: 12px; color: var(--hrp-mauve);">(Free Cancellation till 24 hrs)</span></td>
+                                @endforeach
                             </tr>
+
+                            {{-- Bathroom & Amenities Row --}}
                             <tr>
                                 <td><strong>Bathroom & Amenities</strong></td>
-                                <td class="highlight-col">1 Bathroom, Hot & Cold Water, Toiletries, Towels, TV, Iron/Ironing Board, Hairdryer</td>
-                                <td>1 Bathroom, TV, Towels, Hot & Cold Water</td>
+                                @foreach($featuredRooms as $room)
+                                @php 
+                                    $roomType = $room->roomType;
+                                    $amenities = $roomType->amenities()->limit(5)->get();
+                                @endphp
+                                <td class="highlight-col">
+                                    {{ $roomType->bathroom_count }} {{ Str::plural('Bathroom', $roomType->bathroom_count) }}, Hot & Cold Water, Toiletries, Towels, TV, Iron/Ironing Board, Hairdryer
+                                    @if($amenities->count() > 0)
+                                        <small class="d-block text-muted" style="margin-top: 4px;">
+                                            @foreach($amenities as $amenity)
+                                                • {{ $amenity->name }}@if(!$loop->last)<br>@endif
+                                            @endforeach
+                                        </small>
+                                    @endif
+                                </td>
+                                @endforeach
                             </tr>
+
+                            {{-- Starting Rate Row --}}
                             <tr>
                                 <td><strong>Starting Rate</strong></td>
+                                @foreach($featuredRooms as $room)
+                                @php 
+                                    $roomType = $room->roomType;
+                                    $basePrice = (float) $roomType->base_price;
+                                    $gst = round($basePrice * 0.12, 2);
+                                @endphp
                                 <td class="highlight-col">
-                                    <span style="font-size: 18px; font-weight: 700; color: var(--hrp-burgundy);">₹1,128</span>/night
-                                    <span style="font-size: 12px; color: var(--hrp-mauve); display: block;">(+ ₹168 taxes)</span>
+                                    <span style="font-size: 18px; font-weight: 700; color: var(--hrp-burgundy);">₹{{ number_format($basePrice, 0) }}</span>/night
+                                    <span style="font-size: 12px; color: var(--hrp-mauve); display: block;">(+ ₹{{ number_format($gst, 0) }} taxes)</span>
                                 </td>
-                                <td>
-                                    <span style="font-size: 18px; font-weight: 700; color: var(--hrp-burgundy);">₹1,034</span>/night
-                                    <span style="font-size: 12px; color: var(--hrp-mauve); display: block;">(+ ₹154 taxes)</span>
-                                </td>
+                                @endforeach
                             </tr>
+
+                            {{-- Action Row --}}
                             <tr>
                                 <td><strong>Action</strong></td>
+                                @foreach($featuredRooms as $room)
+                                @php $roomType = $room->roomType; @endphp
                                 <td class="highlight-col">
                                     <a href="{{ route('booking.search.form') }}" class="btn btn-primary btn-sm w-100" style="text-decoration: none;">
                                         Book Now
                                     </a>
                                 </td>
-                                <td>
-                                    <a href="{{ route('booking.search.form') }}" class="btn btn-primary btn-sm w-100" style="text-decoration: none;">
-                                        Book Now
-                                    </a>
-                                </td>
+                                @endforeach
                             </tr>
                         </tbody>
                     </table>
